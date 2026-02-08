@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虚拟师尊 · 小薇的中医成长陪伴</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --ink-black: #2C3E50;
+            --warm-paper: #FDF8F3;
+            --bamboo-green: #7D9B76;
+            --tea-brown: #8B6914;
+            --cinnabar: #C93756;
+            --mist-gray: #E8E4E1;
+            --gold: #D4AF37;
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(180deg, var(--warm-paper) 0%, #F5F0EB 100%);
+            min-height: 100vh;
+            color: var(--ink-black);
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+        }
+        
+        /* 师尊头像区域 */
+        .master-header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, rgba(125,155,118,0.1) 0%, rgba(212,175,55,0.1) 100%);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .master-header::before {
+            content: '☯';
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2em;
+            opacity: 0.1;
+        }
+        
+        .master-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--bamboo-green), var(--tea-brown));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            box-shadow: 0 8px 30px rgba(125,155,118,0.3);
+        }
+        
+        .master-name {
+            font-size: 1.5em;
+            color: var(--tea-brown);
+            margin-bottom: 5px;
+        }
+        
+        .master-title {
+            font-size: 0.85em;
+            color: var(--bamboo-green);
+        }
+        
+        .greeting-text {
+            margin-top: 15px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 15px;
+            font-size: 0.95em;
+            line-height: 1.8;
+            border-left: 4px solid var(--bamboo-green);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* 时辰卡片 */
+        .time-slot {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .time-slot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--bamboo-green), var(--gold));
+        }
+        
+        .slot-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .slot-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+        
+        .morning .slot-icon { background: linear-gradient(135deg, #FFE4B5, #FFA07A); }
+        .noon .slot-icon { background: linear-gradient(135deg, #98D8C8, #7CB342); }
+        .evening .slot-icon { background: linear-gradient(135deg, #DDA0DD, #9B59B6); }
+        
+        .slot-title {
+            flex: 1;
+        }
+        
+        .slot-title h3 {
+            font-size: 1.1em;
+            color: var(--ink-black);
+        }
+        
+        .slot-title span {
+            font-size: 0.8em;
+            color: var(--tea-brown);
+        }
+        
+        .slot-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        
+        .status-pending { background: #FFF3E0; color: #E65100; }
+        .status-done { background: #E8F5E9; color: #2E7D32; }
+        
+        .task-content {
+            background: var(--warm-paper);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .task-content p {
+            margin-bottom: 10px;
+        }
+        
+        .task-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .complete-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--bamboo-green), #6B8E6B);
+            color: white;
+            font-size: 1em;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .complete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(125,155,118,0.3);
+        }
+        
+        .complete-btn.completed {
+            background: linear-gradient(135deg, #95A5A6, #7F8C8D);
+        }
+        
+        /* 进度追踪 */
+        .progress-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        
+        .section-title {
+            font-size: 1.1em;
+            color: var(--tea-brown);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .progress-item {
+            margin-bottom: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: var(--mist-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--bamboo-green), var(--gold));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        /* 节气卡片 */
+        .solar-term-card {
+            background: linear-gradient(135deg, var(--cinnabar), #E74C3C);
+            color: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .solar-term-card::before {
+            content: '❄';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 6em;
+            opacity: 0.1;
+        }
+        
+        .solar-term-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .solar-term-content {
+            font-size: 0.9em;
+            opacity: 0.95;
+            line-height: 1.7;
+        }
+        
+        /* 脾胃状态 */
+        .spleen-status {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .status-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--mist-gray);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .status-option:hover, .status-option.selected {
+            border-color: var(--bamboo-green);
+            background: rgba(125,155,118,0.1);
+        }
+        
+        .status-option .emoji {
+            font-size: 1.5em;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        /* 师尊话语气泡 */
+        .master-bubble {
+            background: white;
+            border-radius: 20px 20px 20px 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        
+        .master-bubble::before {
+            content: '师尊';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bamboo-green);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75em;
+        }
+        
+        .master-quote {
+            font-style: italic;
+            color: var(--tea-brown);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--mist-gray);
+        }
+        
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(125,155,118,0.1);
+        }
+        
+        .nav-icon {
+            font-size: 1.4em;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 0.7em;
+            color: var(--tea-brown);
+        }
+        
+        /* 隐藏页面 */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 学习页面 */
+        .lesson-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--gold);
+        }
+        
+        .lesson-title {
+            font-size: 1em;
+            color: var(--ink-black);
+            margin-bottom: 8px;
+        }
+        
+        .lesson-desc {
+            font-size: 0.85em;
+            color: var(--tea-brown);
+            margin-bottom: 12px;
+        }
+        
+        .lesson-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.8em;
+            color: var(--bamboo-green);
+        }
+        
+        /* 设置页面 */
+        .setting-item {
+            background: white;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .setting-label {
+            font-size: 0.95em;
+        }
+        
+        .toggle {
+            width: 50px;
+            height: 28px;
+            background: var(--mist-gray);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle.active {
+            background: var(--bamboo-green);
+        }
+        
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        
+        .toggle.active::after {
+            transform: translateX(22px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="home-page" class="page active">
+            <div class="master-header">
+                <div class="master-avatar">🧘‍♀️</div>
+                <h1 class="master-name">师尊</h1>
+                <p class="master-title">广州中医药大学 · 你的秘密导师</p>
+                <div class="greeting-text" id="daily-greeting">
+                    小薇，你来了。今日为师为你准备了新的功课，我们慢慢来。
+                </div>
+            </div>
+            
+            <!-- 节气提醒（如果有）-->
+            <div id="solar-term-section"></div>
+            
+            <!-- 脾胃状态 -->
+            <div class="spleen-status">
+                <h3 class="section-title">🌱 今日脾胃状态</h3>
+                <div class="status-options">
+                    <div class="status-option" onclick="setSpleenStatus('good')">
+                        <span class="emoji">😊</span>
+                        <span>良好</span>
+                    </div>
+                    <div class="status-option" onclick="setSpleenStatus('normal')">
+                        <span class="emoji">😐</span>
+                        <span>一般</span>
+                    </div>
+                    <div class="status-option" onclick="setSpleenStatus('poor')">
+                        <span class="emoji">😣</span>
+                        <span>不适</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 今日时辰任务 -->
+            <div class="time-slot morning" id="morning-slot">
+                <div class="slot-header">
+                    <div class="slot-icon">🌅</div>
+                    <div class="slot-title">
+                        <h3>晨起功课</h3>
+                        <span>07:30 · 一日之计在于晨</span>
+                    </div>
+                    <span class="slot-status status-pending" id="morning-status">待完成</span>
+                </div>
+                <div class="task-content" id="morning-task">
+                    <p><strong>师尊说：</strong></p>
+                    <p id="morning-quote">小薇，今晨阳气生发。今日小功课：观察自己舌苔的颜色与厚薄，午饭前拍照记录。</p>
+                </div>
+                <button class="complete-btn" id="morning-btn" onclick="completeTask('morning')">
+                    完成功课
+                </button>
+            </div>
+            
+            <div class="time-slot noon" id="noon-slot">
+                <div class="slot-header">
+                    <div class="slot-icon">☀️</div>
+                    <div class="slot-title">
+                        <h3>午间定心</h3>
+                        <span>12:00 · 午时养心</span>
+                    </div>
+                    <span class="slot-status status-pending" id="noon-status">待完成</span>
+                </div>
+                <div class="task-content" id="noon-task">
+                    <p><strong>师尊说：</strong></p>
+                    <p id="noon-quote">徒儿，午饭要细嚼慢咽。若有条件，饭后静坐5分钟，手心覆于脐上，感受中焦温暖。眼睛离屏幕，远眺绿色3分钟。</p>
+                </div>
+                <button class="complete-btn" id="noon-btn" onclick="completeTask('noon')">
+                    完成功课
+                </button>
+            </div>
+            
+            <div class="time-slot evening" id="evening-slot">
+                <div class="slot-header">
+                    <div class="slot-icon">🌙</div>
+                    <div class="slot-title">
+                        <h3>晚间回顾</h3>
+                        <span>21:00 · 一日回顾与肯定</span>
+                    </div>
+                    <span class="slot-status status-pending" id="evening-status">待完成</span>
+                </div>
+                <div class="task-content" id="evening-task">
+                    <p><strong>师尊说：</strong></p>
+                    <p id="evening-quote">今日舌诊观察完成得很好。睡前提问：为什么脾喜燥恶湿？带着问题入梦吧。睡前揉腹36圈，顺时针。</p>
+                </div>
+                <button class="complete-btn" id="evening-btn" onclick="completeTask('evening')">
+                    完成功课
+                </button>
+            </div>
+            
+            <!-- 师尊话语 -->
+            <div class="master-bubble">
+                <p id="master-daily-quote">中医不是知识，是生活方式。而爱，是最好的药引。</p>
+            </div>
+        </div>
+        
+        <!-- 学习页面 -->
+        <div id="learn-page" class="page">
+            <div class="master-header" style="padding: 20px;">
+                <h2 style="color: var(--tea-brown);">📚 今日功课</h2>
+            </div>
+            
+            <div class="lesson-card">
+                <div class="lesson-title">观察舌苔 — 脾的"日志输出"</div>
+                <div class="lesson-desc">师尊说：舌为脾之外候，舌苔厚薄反映脾胃运化能力。就像查看系统日志，了解身体运行状态。</div>
+                <div class="lesson-meta">
+                    <span>⏱️ 5分钟</span>
+                    <span>📖 感知阶段</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card">
+                <div class="lesson-title">揉腹手法 — 给脾胃做"按摩"</div>
+                <div class="lesson-desc">顺时针36圈，帮助脾胃运化。就像优化代码循环，让气血运行更顺畅。</div>
+                <div class="lesson-meta">
+                    <span>⏱️ 10分钟</span>
+                    <span>🙌 实践阶段</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card">
+                <div class="lesson-title">理论学习 — 脾喜燥恶湿</div>
+                <div class="lesson-desc">想象一下，湿毛巾是不是很难点燃？脾是身体的"火炉"，湿了就火力不足。</div>
+                <div class="lesson-meta">
+                    <span>⏱️ 15分钟</span>
+                    <span>🧠 理解阶段</span>
+                </div>
+            </div>
+            
+            <div class="master-bubble">
+                <p>小薇，学习中医不急于一时的记忆，而在于日积月累的感受。每一点进步，为师都看在眼里。</p>
+            </div>
+        </div>
+        
+        <!-- 进度页面 -->
+        <div id="progress-page" class="page">
+            <div class="master-header" style="padding: 20px;">
+                <h2 style="color: var(--tea-brown);">🌱 成长地图</h2>
+                <p style="font-size: 0.85em; color: var(--bamboo-green); margin-top: 5px;">秘密任务进度 · 仅你可见</p>
+            </div>
+            
+            <div class="progress-section">
+                <h3 class="section-title">🎯 中医感知力</h3>
+                <div class="progress-item">
+                    <div class="progress-label"
+                        <span>舌诊观察</span>
+                        <span>20%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span>脉象感知</span>
+                        <span>10%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 10%"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-label">
+                        <span>身体觉察</span>
+                        <span>35%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <h3 class="section-title">📚 理论基础</h3>
+                <div class="progress-item">
+                    <div class="progress-label"
+                        <span>五脏功能</span>
+                        <span>30%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item"
+                    <div class="progress-label">
+                        <span>经络走向</span>
+                        <span>15%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 15%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <div class="progress-section"
+                <h3 class="section-title">✋ 实践技能</h3>
+                <div class="progress-item"
+                    <div class="progress-label">
+                        <span>穴位按摩</span>
+                        <span>25%</span>
+                    </div>
+                    <div class="progress-bar"
+                        <div class="progress-fill" style="width: 25%"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item"
+                    <div class="progress-label">
+                        <span>八段锦</span>
+                        <span>10%</span>
+                    </div>
+                    <div class="progress-bar"
+                        <div class="progress-fill" style="width: 10%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <div class="master-bubble"
+                <p>小薇，你已经比昨天进步了一点点。记住：大医精诚，先诚于己。坚持下去，为师一直在。</p>
+            </div>
+        </div>
+        
+        <!-- 设置页面 -->
+        <div id="settings-page" class="page"
+            <div class="master-header" style="padding: 20px;"
+                <h2 style="color: var(--tea-brown);">⚙️ 设置</h2>
+            </div>
+            
+            <div class="setting-item"
+                <span class="setting-label">🌅 晨起提醒 (7:30)</span>
+                <div class="toggle active" onclick="toggleSetting(this, 'morning')"></div>
+            </div>
+            
+            <div class="setting-item"
+                <span class="setting-label">☀️ 午间提醒 (12:00)</span>
+                <div class="toggle active" onclick="toggleSetting(this, 'noon')"></div>
+            </div>
+            
+            <div class="setting-item"
+                <span class="setting-label">🏃 运动提醒 (19:00)</span>
+                <div class="toggle active" onclick="toggleSetting(this, 'exercise')"></div>
+            </div>
+            
+            <div class="setting-item"
+                <span class="setting-label">🌙 晚间提醒 (21:00)</span>
+                <div class="toggle active" onclick="toggleSetting(this, 'evening')"></div>
+            </div>
+            
+            <div class="setting-item"
+                <span class="setting-label">🔔 节气特别提醒</span>
+                <div class="toggle active" onclick="toggleSetting(this, 'solar')"></div>
+            </div>
+            
+            <div class="master-bubble"
+                <p>设置好提醒后，师尊会在对应时间通过飞书给你发送功课和关怀。</p>
+            </div>
+        </div>
+    </div>
+    
+    
+    <!-- 底部导航 -->
+    <div class="bottom-nav"
+        <div class="nav-item active" onclick="showPage('home-page', this)"
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="showPage('learn-page', this)"
+            <span class="nav-icon">📚</span>
+            <span class="nav-label">功课</span>
+        </div>
+        <div class="nav-item" onclick="showPage('progress-page', this)"
+            <span class="nav-icon">🌱</span>
+            <span class="nav-label">成长</span>
+        </div>
+        <div class="nav-item" onclick="showPage('settings-page', this)"
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">设置</span>
+        </div>
+    </div>
+    
+    
+    <script>
+        // 数据存储
+        let userData = JSON.parse(localStorage.getItem('tcmMasterData') || '{}');
+        let today = new Date().toISOString().split('T')[0];
+        
+        // 初始化数据
+        if (!userData.tasks) userData.tasks = {};
+        if (!userData.spleenStatus) userData.spleenStatus = 'normal';
+        if (!userData.progress) {
+            userData.progress = {
+                perception: 20,
+                theory: 30,
+                practice: 10,
+                lifestyle: 40
+            };
+        }
+        
+        // 师尊话语库
+        const masterQuotes = {
+            morning: [
+                "小薇，今晨阳气生发。今日小功课：观察自己舌苔的颜色与厚薄。",
+                "徒儿，晨起先喝一杯温水，唤醒脾胃。今日任务：感受胃部的温度变化。",
+                "小薇，一日之计在于晨。今日我们一起学习'脾主升清'的道理。"
+            ],
+            noon: [
+                "徒儿，午饭要细嚼慢咽。若有条件，饭后静坐5分钟，手心覆于脐上。",
+                "午时心经当令，记得吃饭。眼睛离屏幕，远眺绿色3分钟。",
+                "小薇，肝开窍于目，你在养护自己的肝血呢。休息一下吧。"
+            ],
+            evening: [
+                "今日功课完成得很好。睡前提问：为什么脾喜燥恶湿？带着问题入梦吧。",
+                "睡前揉腹36圈，顺时针，帮助脾胃运化。为师等你明日的好消息。",
+                "小薇，今日辛苦了。把双手搓热，捂在眼睛上，这是'熨目'法。"
+            ],
+            random: [
+                "中医不是知识，是生活方式。而爱，是最好的药引。",
+                "慢慢来，比较快。你已经比昨天进步了。",
+                "为师一直在。你不是一个人在学中医。",
+                "大医精诚，先诚于己。坚持下去。"
+            ]
+        };
+        
+        // 页面切换
+        function showPage(pageId, navItem) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (navItem) navItem.classList.add('active');
+            
+            // 更新任务状态显示
+            if (pageId === 'home-page') updateTaskDisplay();
+        }
+        
+        // 设置脾胃状态
+        function setSpleenStatus(status) {
+            userData.spleenStatus = status;
+            saveData();
+            
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.status-option').classList.add('selected');
+            
+            // 根据状态调整建议
+            updateAdviceBySpleen(status);
+        }
+        
+        // 根据脾胃状态更新建议
+        function updateAdviceBySpleen(status) {
+            const quotes = {
+                good: "徒儿，今日脾胃状态不错。继续保持，但也不可贪凉。",
+                normal: "小薇，脾胃需 gentle 养护。今日宜食温热，忌生冷。",
+                poor: "徒儿，脾胃在抗议了。今日喝点小米粥，早点休息。"
+            };
+            
+            document.getElementById('master-daily-quote').textContent = quotes[status];
+        }
+        
+        // 完成功课
+        function completeTask(timeSlot) {
+            if (!userData.tasks[today]) userData.tasks[today] = {};
+            userData.tasks[today][timeSlot] = true;
+            
+            // 增加进度
+            userData.progress.perception = Math.min(100, userData.progress.perception + 2);
+            saveData();
+            
+            // 更新UI
+            updateTaskDisplay();
+            
+            // 显示鼓励
+            const encouragements = [
+                "为师欣慰，你又进步了一点点。",
+                "很好，坚持下去。",
+                "小薇，你做到了！"
+            ];
+            alert(encouragements[Math.floor(Math.random() * encouragements.length)]);
+        }
+        
+        // 更新任务显示
+        function updateTaskDisplay() {
+            const todayTasks = userData.tasks[today] || {};
+            
+            ['morning', 'noon', 'evening'].forEach(slot => {
+                const isDone = todayTasks[slot];
+                const statusEl = document.getElementById(`${slot}-status`);
+                const btnEl = document.getElementById(`${slot}-btn`);
+                
+                if (isDone) {
+                    statusEl.textContent = '已完成';
+                    statusEl.className = 'slot-status status-done';
+                    btnEl.textContent = '已完成 ✓';
+                    btnEl.classList.add('completed');
+                    btnEl.disabled = true;
+                }
+            });
+        }
+        
+        // 切换设置
+        function toggleSetting(el, setting) {
+            el.classList.toggle('active');
+            
+            if (!userData.settings) userData.settings = {};
+            userData.settings[setting] = el.classList.contains('active');
+            saveData();
+        }
+        
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('tcmMasterData', JSON.stringify(userData));
+        }
+        
+        // 获取今日随机问候
+        function getDailyGreeting() {
+            const hour = new Date().getHours();
+            let greeting = "";
+            
+            if (hour < 12) {
+                greeting = "小薇，早安。一日之计在于晨，今日为师为你准备了新的功课。";
+            } else if (hour < 18) {
+                greeting = "徒儿，午后可好？记得照顾好脾胃，慢慢来。";
+            } else {
+                greeting = "小薇，今日辛苦了。晚间是与自己相处的时光，我们回顾一下。";
+            }
+            
+            document.getElementById('daily-greeting').textContent = greeting;
+        }
+        
+        // 初始化
+        function init() {
+            getDailyGreeting();
+            updateTaskDisplay();
+            
+            // 设置默认选中状态
+            const currentStatus = userData.spleenStatus || 'normal';
+            const statusMap = { good: 0, normal: 1, poor: 2 };
+            const options = document.querySelectorAll('.status-option');
+            if (options[statusMap[currentStatus]]) {
+                options[statusMap[currentStatus]].classList.add('selected');
+            }
+        }
+        
+        // 页面加载完成后初始化
+        init();
+    </script>
+</body>
+</html>
